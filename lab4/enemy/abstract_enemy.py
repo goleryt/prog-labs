@@ -1,7 +1,7 @@
 from ..combat.hit import Hit
 from ..core.dice import Dice
 from .enemy import Enemy
-
+from ..defense.damage import Damage
 
 class AbstractEnemy(Enemy):
     def __init__(
@@ -29,10 +29,10 @@ class AbstractEnemy(Enemy):
             False,
         )
 
-    def receive_hit(self, damage: int) -> int:
+    def receive_hit(self, damage: int) -> Damage:
         dealt = max(1, self._reduce_damage(damage))
         self._health = max(0, self._health - dealt)
-        return dealt
+        return Damage(dealt)
 
     def _reduce_damage(self, damage: int) -> int:
         return damage

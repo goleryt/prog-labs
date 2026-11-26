@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from ..enemy.armored_enemy import ArmoredEnemy
+from ..enemy.legendary_enemy import LegendaryEnemy
+from ..enemy.windfury_enemy import WindfuryEnemy
 from abc import ABC, abstractmethod
 
 from ..combat.battle import Battle
@@ -46,8 +49,10 @@ class Location(ABC):
             seed = dice.next_seed()
         dice.reseed(seed)
 
-        hero.restore_health()
+        hero.rest()
         enemy = self._create_enemy()
+        if dice.chance(0.2):
+            enemy = self._make_elite(enemy, dice)
         battle = Battle(hero, enemy).run()
 
         if battle.outcome == Outcome.VICTORY:
@@ -88,6 +93,18 @@ class Location(ABC):
         lost_gold = hero.gold // 2
         hero.spend_gold(lost_gold)
         return Rewards(0, -lost_gold, None, 0)
+
+    def _make_elite(self, enemy: Enemy, dice: Dice) -> Enemy:
+        both = dice.chance(0.25)
+        if dice.chance(0.5):
+            enemy = LegendaryEnemy(enemy)
+            if both:
+                enemy = WindfuryEnemy(enemy)
+        else:
+            enemy = WindfuryEnemy(enemy)
+            if both:
+                enemy = LegendaryEnemy(enemy)
+        return ArmoredEnemy(enemy) if dice.chance(0.3) else enemy
 
     @property
     def code(self) -> str:
