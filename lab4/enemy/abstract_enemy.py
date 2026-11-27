@@ -1,7 +1,9 @@
+from __future__ import annotations
+from ..defense.damage import Damage
+from ..defense.damage_handler import DamageHandler
 from ..combat.hit import Hit
 from ..core.dice import Dice
 from .enemy import Enemy
-from ..defense.damage import Damage
 
 class AbstractEnemy(Enemy):
     def __init__(
@@ -13,6 +15,7 @@ class AbstractEnemy(Enemy):
         max_damage: int,
         experience_reward: int,
         gold_reward: int,
+        defense: DamageHandler | None = None,
     ) -> None:
         self._code = code
         self._name = name
@@ -22,6 +25,7 @@ class AbstractEnemy(Enemy):
         self._experience_reward = experience_reward
         self._gold_reward = gold_reward
         self._health = max_health
+        self._defense = defense
 
     def roll_damage(self) -> Hit:
         return Hit(
@@ -29,12 +33,11 @@ class AbstractEnemy(Enemy):
             False,
         )
 
-    def receive_hit(self, damage: int) -> Damage:
-        dealt = max(1, self._reduce_damage(damage))
-        self._health = max(0, self._health - dealt)
-        return Damage(dealt)
-
-    def _reduce_damage(self, damage: int) -> int:
+    def receive_hit(self, amount: int) -> Damage:
+        damage = Damage(amount)
+        if self._defense is not None:
+            self._defense.handle(damage)
+        self._health = max(0, self._health - damage.amount)
         return damage
 
     def is_alive(self) -> bool:

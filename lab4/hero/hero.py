@@ -8,7 +8,7 @@ from ..item.weapon import Weapon
 from ..kit.starter_kit_factory import StarterKitFactory
 from .hero_class import HeroClass
 from ..defense.damage import Damage
-from ..progress.achievement import Achievement
+from ..event.achievement import Achievement
 
 
 MAX_NAME_LENGTH = 20
@@ -38,11 +38,11 @@ class Hero(Combatant):
             hit.critical,
         )
 
-    def receive_hit(self, damage: int) -> Damage:
-        reduced_damage = round(damage * (1 - self._armor.defense))
-        dealt = max(1, reduced_damage)
-        self._health = max(0, self._health - dealt)
-        return Damage(dealt)
+    def receive_hit(self, amount: int) -> Damage:
+        damage = Damage(amount)
+        self._defense.handle(damage)
+        self._health = max(0, self._health - damage.amount)
+        return damage
 
     def gain_experience(self, amount: int) -> int:
         self._experience += amount
@@ -98,6 +98,7 @@ class Hero(Combatant):
 
     def rest(self) -> None:
         self._health = self.max_health
+        self._defense = self._hero_class.create_defense(self._armor, self._level)
 
     @property
     def code(self) -> str:
@@ -154,7 +155,7 @@ class Hero(Combatant):
     def achievements(self) -> tuple[Achievement, ...]:
         return tuple(self._achievements)
 
-    
+
     class Builder:
         def __init__(self) -> None:
             self.name: str | None = None
@@ -227,10 +228,8 @@ class Hero(Combatant):
                 raise ValueError("Уровень героя не может быть меньше 1")
             if self.gold < 0:
                 raise ValueError("Золота не может быть меньше нуля")
-            
+
             if self.experience < 0:
                 raise ValueError("Опыт не может быть отрицательным")
 
             return Hero(self)
-
-    

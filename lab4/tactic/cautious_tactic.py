@@ -3,18 +3,20 @@ from .action import Action
 from .tactic import Tactic
 
 
-class AggressiveTactic(Tactic):
+class CautiousTactic(Tactic):
     @property
     def code(self) -> str:
-        return "aggressive"
+        return "cautious"
 
     @property
     def display_name(self) -> str:
-        return "Натиск"
+        return "Осторожность"
 
     @property
     def description(self) -> str:
-        return "совершать безрассудные удары, пока у врага больше здоровья, чем у героя"
+        return "уходить в оборону в чётных раундах при здоровье ниже 40%"
 
     def choose_action(self, round: int, hero: Combatant, enemy: Combatant) -> Action:
-        return Action.POWER_STRIKE if enemy.health > hero.health else Action.ATTACK
+        if hero.health < hero.max_health * 0.4 and round % 2 == 0:
+            return Action.DEFEND
+        return Action.ATTACK

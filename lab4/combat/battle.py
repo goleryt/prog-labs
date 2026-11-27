@@ -13,7 +13,7 @@ from ..tactic.balanced_tactic import BalancedTactic
 
 
 class Battle:
-    def __init__(self, hero: Combatant, enemy: Combatant, tactic: Tactic | None) -> None:
+    def __init__(self, hero: Combatant, enemy: Combatant, tactic: Tactic | None = None) -> None:
         self._hero = hero
         self._tactic = tactic if tactic is not None else BalancedTactic()
         self._enemy = enemy
@@ -60,7 +60,3 @@ class Battle:
 
     def _emit(self, event: BattleEvent) -> None:
         self._events.append(event)
-
-    
-
-    

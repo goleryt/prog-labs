@@ -5,7 +5,7 @@ from ..hero.hero_class import HeroClass
 from ..item.item import Item
 from ..item.item_catalog import ItemCatalog
 from ..item.enchantment import by_code
-from ..progress.achievement import Achievement
+from ..event.achievement import Achievement
 
 
 class FileHeroRepository:
