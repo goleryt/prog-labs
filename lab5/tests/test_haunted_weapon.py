@@ -17,6 +17,7 @@ class TestAdapter:
         # act
         enemy = HauntedWeapon(weapon)
 
+        # assert
         assert enemy.max_health == expected_health
         assert enemy.health == expected_health
 
@@ -41,9 +42,9 @@ class TestAdapter:
         weapon.damage = 10
         expected_hit = Hit(12, True)
         weapon.roll_damage.return_value = expected_hit
-        enemy = HauntedWeapon(weapon)
 
         # act
+        enemy = HauntedWeapon(weapon)
         actual_hit = enemy.roll_damage()
 
         # assert
