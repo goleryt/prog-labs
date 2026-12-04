@@ -1,0 +1,34 @@
+from ..combat.hit import Hit
+from ..core.dice import Dice
+from .weapon import Weapon
+
+
+class Staff(Weapon):
+    def __init__(
+        self,
+        code: str,
+        name: str,
+        base_price: int,
+        damage: int,
+        scatter: float,
+    ) -> None:
+        super().__init__(code, name, base_price, damage)
+        self._scatter = scatter
+
+    def roll_damage(self) -> Hit:
+        return Hit(
+            Dice().roll(self.min_damage, self.max_damage),
+            False,
+        )
+
+    @property
+    def description(self) -> str:
+        return f"урон {self.min_damage}-{self.max_damage}"
+
+    @property
+    def min_damage(self) -> int:
+        return round(self.damage * (1 - self._scatter))
+
+    @property
+    def max_damage(self) -> int:
+        return round(self.damage * (1 + self._scatter))
